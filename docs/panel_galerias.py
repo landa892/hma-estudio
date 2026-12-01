@@ -404,10 +404,17 @@ def resolver_imagen(slug, foto, url, clave=None, aliases=()):
     }
 
 
+def portada_primera(fotos):
+    """Unifica el orden: portada elegida primero y el resto intacto."""
+    if not fotos:
+        return []
+    portada = next((foto for foto in fotos if foto['portada']), fotos[0])
+    return [portada] + [foto for foto in fotos if foto is not portada]
+
+
 def bloque_filas(actual, titulo, fotos, cuerpo, cantidad=None):
     """Primeras fotos de galeria; el cuerpo separado queda solo como legado."""
-    portada = next((foto for foto in fotos if foto['portada']), fotos[0])
-    fotos = [portada] + [foto for foto in fotos if foto is not portada]
+    fotos = portada_primera(fotos)
     # Antes el panel tenia otra carga llamada "Fotos del cuerpo". Hyatt fue la
     # unica obra que la uso: las mismas tomas ya estaban en la galeria y el
     # visor terminaba recorriendolas mas de una vez. Si existe la columna de
@@ -488,7 +495,11 @@ def actualizar_pagina(slug, titulo, fotos, cuerpo, planos, cantidad=None):
     if not os.path.isfile(ruta):
         return False
     html = io.open(ruta, encoding='utf-8').read()
-    portada = next((f for f in fotos if f['portada']), fotos[0])
+    # Ambas secciones salen del mismo orden. Si la portada elegida quedaba en
+    # otra posicion, el cuerpo la movia al frente pero la galeria no: la
+    # verificacion global rechazaba el build aunque las imagenes fueran validas.
+    fotos = portada_primera(fotos)
+    portada = fotos[0]
     patron_filas = r'(?s)\n    <section class="project-gallery">.*?\n    </section>\n'
     patron_grilla = (r'(?s)\n    <section class="section no-border" '
                      r'id="galeria">.*?\n    </section>\n')
