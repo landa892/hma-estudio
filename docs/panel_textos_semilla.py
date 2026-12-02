@@ -43,6 +43,15 @@ CAMPOS = [
     ('estudio.presentacion', 'estudio', 'Presentacion del estudio',
      'estudio/index.html', r'<p class="lede[^"]*"[^>]*>(.*?)</p>', True),
 
+    # Estos enlaces pertenecen al contenido institucional y se editan desde la
+    # misma pestaña Estudio que el resto de los datos de los socios.
+    ('estudio.linkedin_fernando', 'estudio', 'LinkedIn de Fernando Hitzig',
+     'estudio/index.html',
+     r'<h3[^>]*>Fernando Hitzig</h3>.*?<a class="founder-li" href="([^"]+)"', False),
+    ('estudio.linkedin_leonardo', 'estudio', 'LinkedIn de Leonardo Militello',
+     'estudio/index.html',
+     r'<h3[^>]*>Leonardo Militello</h3>.*?<a class="founder-li" href="([^"]+)"', False),
+
     ('trabajos.titular', 'trabajos', 'Titulo de la pagina', 'proyectos/index.html',
      r'<h1[^>]*data-texto="trabajos.titular"[^>]*>(.*?)</h1>', False),
 

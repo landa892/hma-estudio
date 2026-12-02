@@ -41,6 +41,14 @@
       hasta: 500,
       ayuda: 'Resumen institucional. Recomendado: 60 a 90 palabras.',
     },
+    'estudio.linkedin_fernando': {
+      hasta: 180,
+      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn de Fernando (https://www.linkedin.com/in/...).',
+    },
+    'estudio.linkedin_leonardo': {
+      hasta: 180,
+      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn de Leonardo (https://www.linkedin.com/in/...).',
+    },
     'contacto.titular': {
       hasta: 70,
       ayuda: 'Título principal de Contacto. Recomendado: 3 a 7 palabras.',
@@ -117,15 +125,24 @@
     /* El ingles va junto al castellano y no en otra pantalla: si estuvieran
        separados, cambiar uno y olvidarse del otro seria lo normal, y el sitio
        tiene espejo completo en ingles. */
-    var rotEn = document.createElement('label');
-    rotEn.className = 'texto__rotulo-en';
-    rotEn.textContent = 'En inglés';
-    rotEn.htmlFor = 'en-' + t.clave;
-    caja.appendChild(rotEn);
+    var esEnlace = ENLACES_LINKEDIN.has(t.clave);
+    var en = null;
+    if (esEnlace) {
+      var ayudaEnlace = document.createElement('p');
+      ayudaEnlace.className = 'campo__ayuda texto__ayuda';
+      ayudaEnlace.textContent = 'Se usa el mismo enlace en castellano y en inglés.';
+      caja.appendChild(ayudaEnlace);
+    } else {
+      var rotEn = document.createElement('label');
+      rotEn.className = 'texto__rotulo-en';
+      rotEn.textContent = 'En inglés';
+      rotEn.htmlFor = 'en-' + t.clave;
+      caja.appendChild(rotEn);
 
-    var en = control(t, 'en');
-    caja.appendChild(en);
-    caja.appendChild(ayudaCampo(t, en, true));
+      en = control(t, 'en');
+      caja.appendChild(en);
+      caja.appendChild(ayudaCampo(t, en, true));
+    }
 
     var pie = document.createElement('div');
     pie.className = 'texto__pie';
@@ -140,24 +157,33 @@
     estado.className = 'aviso';
 
     var marcarCambio = function () {
-      guardar.disabled = (es.value === (t.es || '') && en.value === (t.en || ''));
+      guardar.disabled = (es.value === (t.es || '')
+        && (esEnlace || en.value === (t.en || '')));
       estado.textContent = '';
       estado.className = 'aviso';
     };
     es.addEventListener('input', marcarCambio);
-    en.addEventListener('input', marcarCambio);
+    if (en) en.addEventListener('input', marcarCambio);
 
     guardar.addEventListener('click', function () {
+      if (ENLACES_LINKEDIN.has(t.clave) && !/^https:\/\/(?:www\.)?linkedin\.com\/in\/[^/?#]+\/?$/i.test(es.value.trim())) {
+        estado.textContent = 'Ingresá un enlace completo a un perfil personal de LinkedIn.';
+        estado.className = 'aviso aviso--error';
+        return;
+      }
       guardar.disabled = true;
       guardar.textContent = 'Guardando…';
       estado.textContent = '';
 
       rest('/textos?clave=eq.' + encodeURIComponent(t.clave), {
         method: 'PATCH',
-        body: { es: es.value || null, en: en.value || null },
+        body: {
+          es: es.value || null,
+          en: esEnlace ? (es.value || null) : (en.value || null),
+        },
       }).then(function () {
         t.es = es.value;
-        t.en = en.value;
+        t.en = esEnlace ? es.value : en.value;
         guardar.textContent = 'Guardar';
         estado.textContent = 'Guardado.';
         estado.className = 'aviso aviso--ok';
@@ -182,12 +208,21 @@
       el.rows = Math.min(8, Math.max(2, ((t[idioma] || '').length / 90) | 0) + 2);
     } else {
       el = document.createElement('input');
-      el.type = 'text';
+      el.type = ENLACES_LINKEDIN.has(t.clave) ? 'url' : 'text';
+      if (ENLACES_LINKEDIN.has(t.clave)) {
+        el.maxLength = 500;
+        el.placeholder = 'https://www.linkedin.com/in/usuario/';
+      }
     }
     el.id = idioma + '-' + t.clave;
     el.value = t[idioma] || '';
     return el;
   }
+
+  var ENLACES_LINKEDIN = new Set([
+    'estudio.linkedin_fernando',
+    'estudio.linkedin_leonardo',
+  ]);
 
   function ayudaCampo(t, control, ingles) {
     var guia = GUIAS[t.clave] || { hasta: 500, ayuda: 'Texto visible en el sitio.' };

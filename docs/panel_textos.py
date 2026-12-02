@@ -43,6 +43,21 @@ def escapar(t):
     return t.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
 
 
+ENLACES_LINKEDIN = {
+    'estudio.linkedin_fernando',
+    'estudio.linkedin_leonardo',
+}
+
+
+def validar_linkedin(url):
+    """Acepta solo perfiles https de LinkedIn para evitar esquemas inseguros."""
+    partes = urllib.parse.urlparse(url)
+    return (partes.scheme == 'https'
+            and partes.netloc.lower() in ('linkedin.com', 'www.linkedin.com')
+            and partes.path.startswith('/in/')
+            and len(partes.path.strip('/').split('/')) == 2)
+
+
 def como_lo_dice_el_sitio(interior):
     """El texto del HTML en la misma forma en que lo guarda la base.
 
@@ -249,6 +264,21 @@ def main(verificar, supabase):
                 avisos.append('%s: no esta en la base' % clave)
                 continue
             nuevo_texto = (fila.get('es') or '').strip()
+            if clave in ENLACES_LINKEDIN:
+                if not validar_linkedin(nuevo_texto):
+                    avisos.append('%s: ingresa una URL https de perfil de LinkedIn' % clave)
+                    continue
+                m = re.search(patron, html[desde:], re.S)
+                if not m:
+                    avisos.append('%s: no encuentro el enlace del socio en %s' % (clave, ruta))
+                    continue
+                actual = _html.unescape(m.group(1))
+                if actual != nuevo_texto:
+                    ini = desde + m.start(1)
+                    fin = desde + m.end(1)
+                    html = html[:ini] + _html.escape(nuevo_texto, quote=True) + html[fin:]
+                    cambiados.append(clave)
+                continue
             if not nuevo_texto:
                 # Un campo vaciado no borra lo que dice el sitio: seria una
                 # perdida silenciosa y el panel no avisa de eso.
