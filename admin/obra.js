@@ -35,6 +35,23 @@
     });
   }
 
+  function prepararIntervencion(o) {
+    var valores = ['interiorismo', 'arquitectura', 'ambos'];
+    var valor = (o.intervencion || '').trim();
+    var tipo = valores.indexOf(valor.toLowerCase()) !== -1
+      ? valor.toLowerCase() : valor ? 'otra' : '';
+    $('intervencionTipo').value = tipo;
+    $('intervencionPersonalizada').value = tipo === 'otra' ? valor : '';
+    $('intervencionEn').value = o.intervencion_en || '';
+    actualizarCamposIntervencion();
+  }
+
+  function actualizarCamposIntervencion() {
+    var otra = $('intervencionTipo').value === 'otra';
+    $('campoIntervencionPersonalizada').classList.toggle('oculto', !otra);
+    $('campoIntervencionEn').classList.toggle('oculto', !otra);
+  }
+
   /* --- formulario <-> obra ---------------------------------------------- */
 
   function volcar(o) {
@@ -47,8 +64,7 @@
     $('comitente').value = o.comitente || '';
     $('tipologia').value = o.tipologia || '';
     $('categoria').value = o.categoria || '';
-    $('intervencion').value = o.intervencion || '';
-    $('intervencionEn').value = o.intervencion_en || '';
+    prepararIntervencion(o);
     $('fotografia').value = o.fotografia || '';
     renderistaDisponible = Object.prototype.hasOwnProperty.call(o, 'renderista');
     prepararRenderista(renderistaDisponible);
@@ -121,8 +137,10 @@
       comitente: texto('comitente'),
       tipologia: texto('tipologia'),
       categoria: $('categoria').value || null,
-      intervencion: texto('intervencion'),
-      intervencion_en: texto('intervencionEn'),
+      intervencion: $('intervencionTipo').value === 'otra'
+        ? texto('intervencionPersonalizada') : $('intervencionTipo').value || null,
+      intervencion_en: $('intervencionTipo').value === 'otra'
+        ? texto('intervencionEn') : null,
       fotografia: texto('fotografia'),
       // Una linea por nombre. Se limpian las vacias que deja copiar y pegar.
       equipo: $('equipo').value.split('\n')
@@ -462,6 +480,7 @@
 
     opciones($('categoria'), DATOS.CATEGORIAS, 'Sin categoría');
     opciones($('estado'), DATOS.ESTADOS);
+    $('intervencionTipo').addEventListener('change', actualizarCamposIntervencion);
 
     // La direccion web se propone del titulo mientras nadie la haya tocado.
     $('titulo').addEventListener('input', function () {

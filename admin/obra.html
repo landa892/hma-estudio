@@ -124,17 +124,29 @@
         </div>
 
         <div class="campo">
-          <label for="intervencion">Intervención</label>
-          <input type="text" id="intervencion" maxlength="120"
-            placeholder="Ej. Arquitectura y reciclaje integral">
-          <p class="campo__ayuda">Escribí libremente el tipo o alcance de la intervención. Se muestra en la ficha pública.</p>
+          <label for="intervencionTipo">Intervención</label>
+          <select id="intervencionTipo" aria-describedby="ayudaIntervencion">
+            <option value="">Elegí una opción</option>
+            <option value="interiorismo">Interiorismo</option>
+            <option value="arquitectura">Arquitectura</option>
+            <option value="ambos">Arquitectura e interiorismo</option>
+            <option value="otra">Otra</option>
+          </select>
+          <p class="campo__ayuda" id="ayudaIntervencion">Elegí una opción o “Otra” para escribir una intervención personalizada.</p>
         </div>
 
-        <div class="campo">
+        <div class="campo oculto" id="campoIntervencionPersonalizada">
+          <label for="intervencionPersonalizada">Intervención personalizada</label>
+          <input type="text" id="intervencionPersonalizada" maxlength="120"
+            placeholder="Ej. Arquitectura y reciclaje integral">
+          <p class="campo__ayuda">Este texto se muestra en la ficha en español.</p>
+        </div>
+
+        <div class="campo oculto" id="campoIntervencionEn">
           <label for="intervencionEn">Intervención en inglés</label>
           <input type="text" id="intervencionEn" maxlength="120"
             placeholder="Ej. Architecture and full renovation">
-          <p class="campo__ayuda">Completala cuando la intervención sea un texto personalizado, para que también se vea traducida en la página en inglés.</p>
+          <p class="campo__ayuda">Completala para que la intervención personalizada también se vea traducida en la página en inglés.</p>
         </div>
 
         <div class="campo oculto" id="campoFotografia">
@@ -320,7 +332,7 @@
   <script src="/admin/api.js"></script>
   <script src="/admin/datos.js?v=111"></script>
   <script src="/admin/galeria.js?v=110"></script>
-  <script src="/admin/obra.js?v=112"></script>
+  <script src="/admin/obra.js?v=113"></script>
 </body>
 
 </html>
