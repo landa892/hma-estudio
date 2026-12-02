@@ -19,3 +19,4 @@ jobs:
         run: |
           python3 -m unittest discover -s tests -p 'test_traduccion_comillas.py'
           python3 -m unittest discover -s tests -p 'test_panel_novedades.py'
+          python3 -m unittest discover -s tests -p 'test_intervencion_libre.py'

@@ -203,6 +203,13 @@ if os.path.isfile(_ruta_mem):
     import json as _json
     MEMORIAS_EN = _json.load(io.open(_ruta_mem, encoding='utf-8'))
 
+INTERVENCIONES_EN = {}
+_ruta_intervenciones = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), 'en_intervenciones.json')
+if os.path.isfile(_ruta_intervenciones):
+    with io.open(_ruta_intervenciones, encoding='utf-8') as _archivo:
+        INTERVENCIONES_EN = json.load(_archivo)
+
 sin_memoria_en = []
 BLOQUE_MEM = re.compile(
     r'(?s)\n    <section class="project-memoria">.*?\n    </section>\n')
@@ -245,6 +252,27 @@ def poner_memoria_en(html_en, ruta_archivo):
     return html_en.replace('\n' + MARCA_MEM + '\n', nuevo, 1)
 
 
+def poner_intervencion_en(html_en, ruta_es):
+    """Reemplaza la intervencion de una obra por el texto ingles del panel."""
+    m = re.match(r'^/proyectos/([^/]+)/', ruta_es)
+    if not m:
+        return html_en
+    texto = (INTERVENCIONES_EN.get(m.group(1)) or '').strip()
+    if not texto:
+        return html_en
+    patron = r'(<dt>Intervention</dt><dd>).*?(</dd>)'
+    reemplazado, cantidad = re.subn(
+        patron,
+        lambda coincidencia: coincidencia.group(1)
+        + html_entidades.escape(texto, quote=False) + coincidencia.group(2),
+        html_en, count=1, flags=re.S)
+    if not cantidad:
+        raise RuntimeError(
+            '%s: hay una intervencion en ingles pero no se encontro la fila en su espejo.'
+            % m.group(1))
+    return reemplazado
+
+
 def main():
     os.chdir(ROOT)
     if os.path.isdir('en'):
@@ -275,6 +303,7 @@ def main():
             '', s)
         en = poner_memoria_en(
             traducir_html(sacar_memoria(sacar_boton(s_para_en))), p)
+        en = poner_intervencion_en(en, ruta_es)
         en = reescribir_enlaces(en)
         if ruta_es == '/':
             en = traducir_novedades(en, NOVEDADES_EN)

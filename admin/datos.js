@@ -64,6 +64,9 @@
     if (/premios_panel/i.test(crudo)) {
       return 'La administración de premios todavía no está activada. Hay que aplicar la actualización 0020 en Supabase.';
     }
+    if (/obras_intervencion_check/i.test(crudo)) {
+      return 'La base todavía limita la intervención a las opciones anteriores. Hay que aplicar 0022_intervencion_texto_libre.sql en Supabase.';
+    }
     if (status === 401 || status === 403) {
       return 'Tu sesión venció. Volvé a entrar.';
     }
@@ -117,8 +120,8 @@
      Se quita solamente la columna nueva que la propia respuesta nombra. */
   function sinColumnaNueva(cuerpo, enviar) {
     return enviar(cuerpo).catch(function (e) {
-      var columna = ['ultimo_cambio', 'premios', 'intervencion', 'renderista',
-                     'fotos_cuerpo_cantidad'].find(function (nombre) {
+      var columna = ['ultimo_cambio', 'premios', 'intervencion', 'intervencion_en',
+                     'renderista', 'fotos_cuerpo_cantidad'].find(function (nombre) {
         return e.message.indexOf(nombre) !== -1 && nombre in cuerpo;
       });
       if (!columna) throw e;

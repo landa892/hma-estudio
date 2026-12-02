@@ -125,13 +125,16 @@
 
         <div class="campo">
           <label for="intervencion">Intervención</label>
-          <select id="intervencion">
-            <option value="">Elegí una opción</option>
-            <option value="interiorismo">Interiorismo</option>
-            <option value="arquitectura">Arquitectura</option>
-            <option value="ambos">Ambos</option>
-          </select>
-          <p class="campo__ayuda">Indica si el trabajo corresponde a interiorismo, arquitectura o a ambas disciplinas. Se publica antes del estado.</p>
+          <input type="text" id="intervencion" maxlength="120"
+            placeholder="Ej. Arquitectura y reciclaje integral">
+          <p class="campo__ayuda">Escribí libremente el tipo o alcance de la intervención. Se muestra en la ficha pública.</p>
+        </div>
+
+        <div class="campo">
+          <label for="intervencionEn">Intervención en inglés</label>
+          <input type="text" id="intervencionEn" maxlength="120"
+            placeholder="Ej. Architecture and full renovation">
+          <p class="campo__ayuda">Completala cuando la intervención sea un texto personalizado, para que también se vea traducida en la página en inglés.</p>
         </div>
 
         <div class="campo oculto" id="campoFotografia">
@@ -315,9 +318,9 @@
 
   <script src="/admin/config.js"></script>
   <script src="/admin/api.js"></script>
-  <script src="/admin/datos.js?v=110"></script>
+  <script src="/admin/datos.js?v=111"></script>
   <script src="/admin/galeria.js?v=110"></script>
-  <script src="/admin/obra.js?v=111"></script>
+  <script src="/admin/obra.js?v=112"></script>
 </body>
 
 </html>

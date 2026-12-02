@@ -139,7 +139,8 @@ def main():
     validar_orden()
     # Estas regresiones no usan credenciales ni escriben en la base. Se corren
     # tambien al publicar desde el panel, que no dispara GitHub Actions.
-    for patron in ('test_traduccion_comillas.py', 'test_panel_novedades.py'):
+    for patron in ('test_traduccion_comillas.py', 'test_panel_novedades.py',
+                   'test_intervencion_libre.py'):
         resultado = subprocess.run(
             [sys.executable, '-m', 'unittest', 'discover', '-s', 'tests',
              '-p', patron], cwd=RAIZ)

@@ -57,6 +57,17 @@ def formato_editorial(t):
     return re.sub(r'\*\*(.+?)\*\*', r'<strong>\1</strong>', seguro)
 
 
+def intervencion_publica(o):
+    """Conserva el rotulo historico y acepta descripciones personalizadas."""
+    valor = (o.get('intervencion') or '').strip()
+    anteriores = {
+        'interiorismo': 'Interiorismo',
+        'arquitectura': 'Arquitectura',
+        'ambos': 'Arquitectura e interiorismo',
+    }
+    return anteriores.get(valor.lower(), valor) or 'A definir'
+
+
 # El orden en que van las filas de la ficha tecnica. Solo se usa para
 # ubicar una fila que haya que agregar; las que ya estan no se mueven.
 ORDEN_SPECS = ['Intervención', 'Estado', 'Tipología', 'Ubicación', 'País', 'Superficie', 'Año',
@@ -88,11 +99,7 @@ def bloque_ficha(o, html):
     rotulos = [r for _, r in filas_actuales]
     clases = dict((rotulo_spec(r), c) for c, r in filas_actuales)
     valor = {
-        'Intervención': {
-            'interiorismo': 'Interiorismo',
-            'arquitectura': 'Arquitectura',
-            'ambos': 'Arquitectura e interiorismo',
-        }.get(o.get('intervencion'), 'A definir'),
+        'Intervención': intervencion_publica(o),
         'Estado': ESTADOS.get(o['estado'], ''),
         'Tipología': o.get('tipologia') or '',
         'Ubicación': o.get('ubicacion') or '',
@@ -402,17 +409,26 @@ def main(verificar, supabase):
     # seguia con la de antes -o sin bloque, si era nueva-. Aca se vuelca.
     if not verificar:
         mem_en = {}
+        intervenciones_en = {}
         for o in datos:
             texto = (o.get('memoria_en') or '').strip()
             if not texto:
-                continue
-            parrafos = [p.strip() for p in re.split(r'\n\s*\n', texto) if p.strip()]
+                parrafos = []
+            else:
+                parrafos = [p.strip() for p in re.split(r'\n\s*\n', texto) if p.strip()]
             if parrafos:
                 mem_en[o['slug']] = parrafos
+            traduccion = (o.get('intervencion_en') or '').strip()
+            if traduccion:
+                intervenciones_en[o['slug']] = traduccion
         io.open(os.path.join(RAIZ, 'docs', 'en_memorias.json'), 'w',
                 encoding='utf-8', newline='\n').write(
             json.dumps(mem_en, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
         print('memorias en ingles para el espejo: %d' % len(mem_en))
+        io.open(os.path.join(RAIZ, 'docs', 'en_intervenciones.json'), 'w',
+                encoding='utf-8', newline='\n').write(
+            json.dumps(intervenciones_en, ensure_ascii=False, indent=1, sort_keys=True) + '\n')
+        print('intervenciones en ingles para el espejo: %d' % len(intervenciones_en))
 
     cambiadas, iguales, avisos = [], 0, []
     for o in datos:

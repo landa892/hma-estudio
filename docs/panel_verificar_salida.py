@@ -370,6 +370,13 @@ def verificar_ingles(obras, textos, problemas):
             problemas.append('%s: el texto ingles no llego al espejo' % fila['clave'])
 
     for obra in obras:
+        intervencion_en = plano(obra.get('intervencion_en'))
+        if intervencion_en:
+            pagina_intervencion = visible(
+                leer('en/projects/%s/index.html' % obra['slug']) or '')
+            if intervencion_en not in pagina_intervencion:
+                problemas.append(
+                    '%s: la intervencion en ingles no llego al espejo' % obra['slug'])
         memoria = plano(obra.get('memoria_en'))
         if not memoria:
             continue

@@ -48,6 +48,7 @@
     $('tipologia').value = o.tipologia || '';
     $('categoria').value = o.categoria || '';
     $('intervencion').value = o.intervencion || '';
+    $('intervencionEn').value = o.intervencion_en || '';
     $('fotografia').value = o.fotografia || '';
     renderistaDisponible = Object.prototype.hasOwnProperty.call(o, 'renderista');
     prepararRenderista(renderistaDisponible);
@@ -120,7 +121,8 @@
       comitente: texto('comitente'),
       tipologia: texto('tipologia'),
       categoria: $('categoria').value || null,
-      intervencion: $('intervencion').value || null,
+      intervencion: texto('intervencion'),
+      intervencion_en: texto('intervencionEn'),
       fotografia: texto('fotografia'),
       // Una linea por nombre. Se limpian las vacias que deja copiar y pegar.
       equipo: $('equipo').value.split('\n')
@@ -182,6 +184,7 @@
     tipologia: 'la tipología',
     categoria: 'la categoría',
     intervencion: 'la intervención',
+    intervencion_en: 'la intervención en inglés',
     fotografia: 'el fotógrafo',
     renderista: 'el renderista',
     equipo: 'el equipo',
@@ -253,7 +256,17 @@
       return 'Para publicarla completá la tipología. Se muestra debajo del nombre en Trabajos.';
     }
     if (o.publicada && !o.intervencion) {
-      return 'Para publicarla elegí la intervención: interiorismo, arquitectura o ambos.';
+      return 'Para publicarla completá la intervención.';
+    }
+    if (o.intervencion && o.intervencion.length > 120) {
+      return 'La intervención no puede superar los 120 caracteres.';
+    }
+    if (o.intervencion && !['interiorismo', 'arquitectura', 'ambos']
+        .includes(o.intervencion.toLowerCase()) && o.publicada && !o.intervencion_en) {
+      return 'Completá también la intervención en inglés para publicar este texto personalizado.';
+    }
+    if (o.intervencion_en && o.intervencion_en.length > 120) {
+      return 'La intervención en inglés no puede superar los 120 caracteres.';
     }
     if (o.publicada && !o.ubicacion) {
       return 'Para publicarla completá la ubicación. Se muestra en la tarjeta de Trabajos.';
