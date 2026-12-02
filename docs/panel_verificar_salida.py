@@ -340,6 +340,15 @@ def verificar_prensa(url, clave, problemas):
                               % novedad.get('anio', 'sin fecha'))
 
 
+def enlace_linkedin_en_html(codigo, clave, url):
+    """Comprueba el href del mismo socio en el espejo, no el texto visible."""
+    patrones = {c: patron for c, _ruta, patron
+                in panel_textos.ubicaciones([])}
+    patron = patrones.get(clave)
+    enlace = re.search(patron, codigo or '', re.S) if patron else None
+    return bool(enlace and html.unescape(enlace.group(1)).strip() == (url or '').strip())
+
+
 def verificar_ingles(obras, textos, problemas):
     rutas = {
         'index.html': 'en/index.html',
@@ -353,6 +362,14 @@ def verificar_ingles(obras, textos, problemas):
                       in panel_textos.ubicaciones(textos)}
     cache = {}
     for fila in textos:
+        if fila.get('clave') in panel_textos.ENLACES_LINKEDIN:
+            ruta_en = 'en/studio/index.html'
+            codigo_en = leer(ruta_en) or ''
+            if not enlace_linkedin_en_html(
+                    codigo_en, fila['clave'], fila.get('en')):
+                problemas.append(
+                    '%s: el enlace ingles no llego al espejo' % fila['clave'])
+            continue
         # URL, imagen y modo se verifican como configuracion del Inicio. No son
         # texto visible y por eso no corresponde buscarlos dentro del espejo.
         if fila.get('clave', '').endswith(('_url', '_imagen', '_modo')):
