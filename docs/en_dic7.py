@@ -257,6 +257,7 @@ DIC.update({
     '240 m² cubiertos': '240 m² covered area',
     'Comitente': 'Client',
     'Socios fundadores': 'Founding partners',
+    'Socios': 'Partners',
     'Aire Libre: arquitectura y naturaleza': 'Aire Libre: architecture and nature',
     'Aire Libre, proyecto de Hitzig Militello Arquitectos':
         'Aire Libre, a project by Hitzig Militello Architects',

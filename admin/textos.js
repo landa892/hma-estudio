@@ -41,13 +41,25 @@
       hasta: 500,
       ayuda: 'Resumen institucional. Recomendado: 60 a 90 palabras.',
     },
+    'estudio.socios_titulo': {
+      hasta: 70,
+      ayuda: 'Título que aparece sobre los perfiles. Por ejemplo: Socios.',
+    },
+    'estudio.socio_1_nombre': {
+      hasta: 100,
+      ayuda: 'Nombre que se muestra en el primer perfil.',
+    },
     'estudio.linkedin_fernando': {
       hasta: 180,
-      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn de Fernando (https://www.linkedin.com/in/...).',
+      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn del primer socio.',
+    },
+    'estudio.socio_2_nombre': {
+      hasta: 100,
+      ayuda: 'Nombre que se muestra en el segundo perfil.',
     },
     'estudio.linkedin_leonardo': {
       hasta: 180,
-      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn de Leonardo (https://www.linkedin.com/in/...).',
+      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn del segundo socio.',
     },
     'contacto.titular': {
       hasta: 70,

@@ -49,6 +49,22 @@ class EnlacesLinkedInPanelTest(unittest.TestCase):
         self.assertFalse(validar('https://example.com/in/perfil/'))
         self.assertFalse(validar('javascript:alert(1)'))
 
+    def test_titulo_y_nombres_de_socios_se_pueden_encontrar_en_la_pagina(self):
+        claves = {
+            clave: patron
+            for clave, _ruta, patron in salida.panel_textos.ubicaciones([])
+            if clave in (
+                'estudio.socios_titulo',
+                'estudio.socio_1_nombre',
+                'estudio.socio_2_nombre',
+            )
+        }
+
+        self.assertEqual(3, len(claves))
+        for clave, patron in claves.items():
+            with self.subTest(clave=clave):
+                self.assertIsNotNone(re.search(patron, self.html_es, re.S))
+
 
 if __name__ == '__main__':
     unittest.main()

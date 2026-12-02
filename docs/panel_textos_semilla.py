@@ -45,12 +45,21 @@ CAMPOS = [
 
     # Estos enlaces pertenecen al contenido institucional y se editan desde la
     # misma pestaña Estudio que el resto de los datos de los socios.
-    ('estudio.linkedin_fernando', 'estudio', 'LinkedIn de Fernando Hitzig',
+    ('estudio.socios_titulo', 'estudio', 'Titulo de la seccion de socios',
      'estudio/index.html',
-     r'<h3[^>]*>Fernando Hitzig</h3>.*?<a class="founder-li" href="([^"]+)"', False),
-    ('estudio.linkedin_leonardo', 'estudio', 'LinkedIn de Leonardo Militello',
+     r'<section class="section estudio-fundadores">.*?<h2[^>]*>(.*?)</h2>', False),
+    ('estudio.socio_1_nombre', 'estudio', 'Nombre del primer socio',
      'estudio/index.html',
-     r'<h3[^>]*>Leonardo Militello</h3>.*?<a class="founder-li" href="([^"]+)"', False),
+     r'<section class="section estudio-fundadores">.*?<div class="founder">\s*<h3[^>]*>(.*?)</h3>', False),
+    ('estudio.linkedin_fernando', 'estudio', 'LinkedIn del primer socio',
+     'estudio/index.html',
+     r'<section class="section estudio-fundadores">.*?<div class="founder">.*?<a class="founder-li" href="([^"]+)"', False),
+    ('estudio.socio_2_nombre', 'estudio', 'Nombre del segundo socio',
+     'estudio/index.html',
+     r'<section class="section estudio-fundadores">.*?<div class="founder">.*?</div>\s*<div class="founder">\s*<h3[^>]*>(.*?)</h3>', False),
+    ('estudio.linkedin_leonardo', 'estudio', 'LinkedIn del segundo socio',
+     'estudio/index.html',
+     r'<section class="section estudio-fundadores">.*?<div class="founder">.*?</div>\s*<div class="founder">.*?<a class="founder-li" href="([^"]+)"', False),
 
     ('trabajos.titular', 'trabajos', 'Titulo de la pagina', 'proyectos/index.html',
      r'<h1[^>]*data-texto="trabajos.titular"[^>]*>(.*?)</h1>', False),
