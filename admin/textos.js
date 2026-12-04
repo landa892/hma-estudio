@@ -51,7 +51,7 @@
     },
     'estudio.linkedin_fernando': {
       hasta: 180,
-      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn del primer socio.',
+      ayuda: 'Pegá la URL del primer socio o dejá el campo vacío para ocultar su LinkedIn.',
     },
     'estudio.socio_2_nombre': {
       hasta: 100,
@@ -59,7 +59,7 @@
     },
     'estudio.linkedin_leonardo': {
       hasta: 180,
-      ayuda: 'Pegá la URL completa del perfil personal de LinkedIn del segundo socio.',
+      ayuda: 'Pegá la URL del segundo socio o dejá el campo vacío para ocultar su LinkedIn.',
     },
     'contacto.titular': {
       hasta: 70,
@@ -178,7 +178,8 @@
     if (en) en.addEventListener('input', marcarCambio);
 
     guardar.addEventListener('click', function () {
-      if (ENLACES_LINKEDIN.has(t.clave) && !/^https:\/\/(?:www\.)?linkedin\.com\/in\/[^/?#]+\/?$/i.test(es.value.trim())) {
+      if (ENLACES_LINKEDIN.has(t.clave) && es.value.trim()
+          && !/^https:\/\/(?:www\.)?linkedin\.com\/in\/[^/?#]+\/?$/i.test(es.value.trim())) {
         estado.textContent = 'Ingresá un enlace completo a un perfil personal de LinkedIn.';
         estado.className = 'aviso aviso--error';
         return;

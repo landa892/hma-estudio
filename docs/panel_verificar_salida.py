@@ -91,6 +91,12 @@ def verificar_textos_es(textos, problemas):
         desde = panel_textos.zona_de_contenido(codigo)
         for clave, patron in campos:
             fila = por_clave.get(clave)
+            if clave in panel_textos.ENLACES_LINKEDIN:
+                if not enlace_linkedin_en_html(
+                        codigo, clave, fila.get('es') if fila else ''):
+                    problemas.append('%s: el enlace no coincide con el panel en %s'
+                                     % (clave, ruta))
+                continue
             if not fila or not (fila.get('es') or '').strip():
                 continue
             m = re.search(patron, codigo[desde:], re.S)
@@ -341,12 +347,23 @@ def verificar_prensa(url, clave, problemas):
 
 
 def enlace_linkedin_en_html(codigo, clave, url):
-    """Comprueba el href del mismo socio en el espejo, no el texto visible."""
+    """Comprueba href y visibilidad del enlace del mismo socio."""
     patrones = {c: patron for c, _ruta, patron
                 in panel_textos.ubicaciones([])}
     patron = patrones.get(clave)
     enlace = re.search(patron, codigo or '', re.S) if patron else None
-    return bool(enlace and html.unescape(enlace.group(1)).strip() == (url or '').strip())
+    if not enlace:
+        return False
+    href = html.unescape(enlace.group(1)).strip()
+    href_ini = enlace.start(1)
+    apertura_ini = (codigo or '').rfind('<a ', 0, href_ini)
+    apertura_fin = (codigo or '').find('>', enlace.end(1))
+    if min(apertura_ini, apertura_fin) < 0:
+        return False
+    apertura = codigo[apertura_ini:apertura_fin + 1]
+    esperado = (url or '').strip()
+    oculto = re.search(r'\shidden(?:\s|>)', apertura, re.I) is not None
+    return href == esperado and oculto == (not esperado)
 
 
 def verificar_ingles(obras, textos, problemas):

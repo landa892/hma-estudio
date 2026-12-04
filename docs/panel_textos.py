@@ -265,18 +265,32 @@ def main(verificar, supabase):
                 continue
             nuevo_texto = (fila.get('es') or '').strip()
             if clave in ENLACES_LINKEDIN:
-                if not validar_linkedin(nuevo_texto):
+                if nuevo_texto and not validar_linkedin(nuevo_texto):
                     avisos.append('%s: ingresa una URL https de perfil de LinkedIn' % clave)
                     continue
                 m = re.search(patron, html[desde:], re.S)
                 if not m:
                     avisos.append('%s: no encuentro el enlace del socio en %s' % (clave, ruta))
                     continue
-                actual = _html.unescape(m.group(1))
-                if actual != nuevo_texto:
-                    ini = desde + m.start(1)
-                    fin = desde + m.end(1)
-                    html = html[:ini] + _html.escape(nuevo_texto, quote=True) + html[fin:]
+                href_ini = desde + m.start(1)
+                href_fin = desde + m.end(1)
+                apertura_ini = html.rfind('<a ', desde, href_ini)
+                apertura_fin = html.find('>', href_fin)
+                cierre = html.find('</a>', apertura_fin)
+                if min(apertura_ini, apertura_fin, cierre) < 0:
+                    avisos.append('%s: no puedo actualizar el enlace del socio en %s' % (clave, ruta))
+                    continue
+                apertura = html[apertura_ini:apertura_fin + 1]
+                apertura_nueva = re.sub(
+                    r'\s+hidden(?=\s|>)', '', apertura, flags=re.I)
+                apertura_nueva = re.sub(
+                    r'href="[^"]*"',
+                    'href="%s"' % _html.escape(nuevo_texto, quote=True),
+                    apertura_nueva, count=1)
+                if not nuevo_texto:
+                    apertura_nueva = apertura_nueva[:-1] + ' hidden>'
+                if apertura_nueva != apertura:
+                    html = html[:apertura_ini] + apertura_nueva + html[apertura_fin + 1:]
                     cambiados.append(clave)
                 continue
             if not nuevo_texto:
